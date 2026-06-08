@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tech Talks Event Schedule</title>
+    <style>
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #f4f4f4;
+    color: #333;
+}
+
+header {
+    background-color: #333;
+    color: #fff;
+    padding: 1em 0;
+    text-align: center;
+}
+
+main {
+    padding: 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.search-container {
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+#categorySearch {
+    padding: 10px;
+    width: 80%;
+    max-width: 400px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+}
+
+#schedule-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+}
+
+.talk-card, .break-card {
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 15px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.talk-card h3, .break-card h3 {
+    color: #0056b3;
+    margin-top: 0;
+}
+
+.talk-card p, .break-card p {
+    font-size: 0.9em;
+    line-height: 1.5;
+}
+
+.talk-card .time, .break-card .time {
+    font-weight: bold;
+    color: #555;
+}
+
+.talk-card .speakers, .talk-card .category {
+    font-size: 0.85em;
+    color: #666;
+    margin-top: 5px;
+}
+
+.talk-card .category span {
+    display: inline-block;
+    background-color: #e0e7ff;
+    color: #3f51b5;
+    padding: 3px 8px;
+    border-radius: 3px;
+    margin-right: 5px;
+    margin-bottom: 5px;
+}
+
+.break-card {
+    background-color: #ffe0b2;
+    border-color: #ffb74d;
+}
+
+.break-card h3 {
+    color: #fb8c00;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    margin-top: 40px;
+    background-color: #333;
+    color: #fff;
+    font-size: 0.8em;
+}
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Tech Talks Event Schedule</h1>
+    </header>
+    <main>
+        <div class="search-container">
+            <input type="text" id="categorySearch" placeholder="Search by category...">
+        </div>
+        <div id="schedule-container">
+            <!-- Schedule will be rendered here by JavaScript -->
+        </div>
+    </main>
+    <footer>
+        <p>&copy; 2026 Tech Talks Event</p>
+    </footer>
+
+    <script>
+        const talksData = [
+            {
+                title: "Introduction to Generative AI",
+                speakers: ["Dr. Ada Lovelace"],
+                category: ["AI", "Machine Learning"],
+                duration: 60, // minutes
+                description: "A foundational talk on the principles and applications of generative artificial intelligence."
+            },
+            {
+                title: "Web Components: The Future of Frontend",
+                speakers: ["John Doe", "Jane Smith"],
+                category: ["Frontend", "Web Development"],
+                duration: 60,
+                description: "Exploring the power and flexibility of web components for building reusable UI."
+            },
+            {
+                title: "Node.js Performance Optimization",
+                speakers: ["Alice Wonderland"],
+                category: ["Backend", "Node.js", "Performance"],
+                duration: 60,
+                description: "Tips and tricks to squeeze every bit of performance out of your Node.js applications."
+            },
+            {
+                title: "Containerization with Docker and Kubernetes",
+                speakers: ["Bob The Builder"],
+                category: ["DevOps", "Containers"],
+                duration: 60,
+                description: "A deep dive into Docker and Kubernetes for scalable application deployment."
+            },
+            {
+                title: "Secure Coding Practices",
+                speakers: ["Eve Hacker"],
+                category: ["Security", "Best Practices"],
+                duration: 60,
+                description: "Learn essential secure coding practices to protect your applications from common vulnerabilities."
+            },
+            {
+                title: "Testing Strategies for Modern Web Apps",
+                speakers: ["Grace Hopper"],
+                category: ["Testing", "Frontend", "Backend"],
+                duration: 60,
+                description: "Comprehensive guide to testing methodologies and tools for web applications."
+            }
+        ];
+
+        const eventConfig = {
+            startTime: { hours: 10, minutes: 0 },
+            talkDuration: 60, // minutes
+            transitionTime: 10, // minutes
+            lunchBreakDuration: 60, // minutes
+            talksBeforeLunch: 3 // Lunch after the 3rd talk
+        };
+
+        function formatTime(date) {
+            const hours = date.getHours().toString().padStart(2, '0');
+            const minutes = date.getMinutes().toString().padStart(2, '0');
+            return `${hours}:${minutes}`;
+        }
+
+        function generateSchedule(filteredTalks = talksData) {
+            const scheduleContainer = document.getElementById('schedule-container');
+            scheduleContainer.innerHTML = ''; // Clear previous schedule
+
+            let currentDateTime = new Date();
+            currentDateTime.setHours(eventConfig.startTime.hours, eventConfig.startTime.minutes, 0, 0);
+
+            let talkCounter = 0;
+            const scheduleItems = [];
+
+            filteredTalks.forEach((talk, index) => {
+                // Add lunch break
+                if (talkCounter === eventConfig.talksBeforeLunch) {
+                    const lunchStartTime = new Date(currentDateTime.getTime());
+                    const lunchEndTime = new Date(lunchStartTime.getTime() + eventConfig.lunchBreakDuration * 60 * 1000);
+                    scheduleItems.push({
+                        type: 'break',
+                        title: 'Lunch Break',
+                        startTime: formatTime(lunchStartTime),
+                        endTime: formatTime(lunchEndTime),
+                        description: 'Enjoy a delicious lunch!',
+                        duration: eventConfig.lunchBreakDuration
+                    });
+                    currentDateTime = new Date(lunchEndTime.getTime()); // Update current time after lunch
+                }
+
+                const talkStartTime = new Date(currentDateTime.getTime());
+                const talkEndTime = new Date(talkStartTime.getTime() + talk.duration * 60 * 1000);
+
+                scheduleItems.push({
+                    type: 'talk',
+                    ...talk,
+                    startTime: formatTime(talkStartTime),
+                    endTime: formatTime(talkEndTime)
+                });
+
+                currentDateTime = new Date(talkEndTime.getTime() + eventConfig.transitionTime * 60 * 1000); // Add transition
+                talkCounter++;
+            });
+            
+            // Render schedule items
+            scheduleItems.forEach(item => {
+                if (item.type === 'talk') {
+                    const talkCard = document.createElement('div');
+                    talkCard.classList.add('talk-card');
+                    talkCard.innerHTML = `
+                        <p class="time">${item.startTime} - ${item.endTime}</p>
+                        <h3>${item.title}</h3>
+                        <p class="speakers"><strong>Speakers:</strong> ${item.speakers.join(', ')}</p>
+                        <p class="category"><strong>Categories:</strong> ${item.category.map(cat => `<span>${cat}</span>`).join('')}</p>
+                        <p>${item.description}</p>
+                    `;
+                    scheduleContainer.appendChild(talkCard);
+                } else if (item.type === 'break') {
+                    const breakCard = document.createElement('div');
+                    breakCard.classList.add('break-card');
+                    breakCard.innerHTML = `
+                        <p class="time">${item.startTime} - ${item.endTime}</p>
+                        <h3>${item.title}</h3>
+                        <p>${item.description}</p>
+                    `;
+                    scheduleContainer.appendChild(breakCard);
+                }
+            });
+        }
+
+        function filterTalks() {
+            const searchTerm = document.getElementById('categorySearch').value.toLowerCase();
+            const filtered = talksData.filter(talk => 
+                talk.category.some(cat => cat.toLowerCase().includes(searchTerm))
+            );
+            generateSchedule(filtered);
+        }
+
+        // Event Listeners
+        document.addEventListener('DOMContentLoaded', () => {
+            generateSchedule();
+            document.getElementById('categorySearch').addEventListener('keyup', filterTalks);
+        });
+    </script>
+</body>
+</html>
